@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jornal do Bolão</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;700&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1a18;--paper:#f5f2eb;--paper2:#ede9e0;
+  --accent:#c0392b;--accent2:#1a3a5c;--muted:#6b6860;
+  --border:#c8c4b8;--green:#1a5c3a;--gold:#b8860b;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);font-family:'Source Serif 4',Georgia,serif;min-height:100vh;font-size:14px}
+header{background:var(--ink);border-bottom:4px solid var(--accent)}
+.header-inner{max-width:1080px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.header-logo{font-family:'Oswald',sans-serif;font-size:24px;font-weight:700;color:#fff;letter-spacing:.04em}
+.header-team{display:flex;align-items:center;gap:8px}
+.header-team label{font-family:'IBM Plex Mono',monospace;font-size:10px;color:#aaa;letter-spacing:.08em;white-space:nowrap}
+.header-team input[type=text]{font-family:'Oswald',sans-serif;font-size:14px;padding:5px 10px;border:1px solid #444;background:#2a2a28;color:#fff;border-radius:2px;width:150px}
+.header-team input[type=text]:focus{outline:none;border-color:var(--accent)}
+.header-team input[type=color]{padding:2px 4px;height:30px;width:34px;cursor:pointer;border:1px solid #444;border-radius:2px;background:#2a2a28}
+
+.nav-bar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-inner{max-width:1080px;margin:0 auto;display:flex;padding:0 24px;overflow-x:auto}
+.nav-btn{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:none;border:none;border-bottom:3px solid transparent;padding:11px 16px;cursor:pointer;color:var(--muted);white-space:nowrap;transition:color .15s}
+.nav-btn.active{color:var(--ink);border-bottom-color:var(--accent)}
+
+.page{display:none;max-width:1080px;margin:0 auto;padding:24px}
+.page.active{display:block}
+
+.two-col{display:grid;grid-template-columns:1fr 380px;gap:24px;align-items:start}
+@media(max-width:760px){.two-col{grid-template-columns:1fr}}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.card-hd{color:#fff;font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.12em;padding:7px 14px;text-transform:uppercase}
+.hd-ink{background:var(--ink)}.hd-red{background:var(--accent)}.hd-blue{background:var(--accent2)}.hd-green{background:var(--green)}.hd-gold{background:var(--gold)}
+.card-body{padding:14px}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.field{display:flex;flex-direction:column;gap:4px}
+label{font-family:'IBM Plex Mono',monospace;font-size:10px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+input,select,textarea{font-family:'Source Serif 4',serif;font-size:14px;padding:7px 9px;border:1px solid var(--border);border-radius:2px;background:var(--paper);color:var(--ink);width:100%;outline:none;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--accent2);background:#fff}
+input[type=color]{padding:2px 4px;height:34px;cursor:pointer}
+textarea{resize:vertical;min-height:60px}
+select{cursor:pointer}
+
+.gols-list{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.gol-row{display:grid;grid-template-columns:1fr 110px 56px 28px;gap:6px;align-items:center}
+.btn-link{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent2);background:none;border:none;cursor:pointer;padding:4px 0;letter-spacing:.04em}
+.btn-link:hover{text-decoration:underline}
+.btn-rm{background:none;border:none;cursor:pointer;color:var(--muted);font-size:19px;line-height:1;padding:0;transition:color .1s}
+.btn-rm:hover{color:var(--accent)}
+
+.btn{font-family:'Oswald',sans-serif;font-size:13px;letter-spacing:.07em;text-transform:uppercase;border:none;padding:9px 20px;cursor:pointer;border-radius:2px;transition:background .15s,transform .1s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn-red{background:var(--accent);color:#fff}.btn-red:hover:not(:disabled){background:#a93226}
+.btn-blue{background:var(--accent2);color:#fff}.btn-blue:hover{background:#122d49}
+.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#133f28}
+.btn-dark{background:var(--ink);color:#fff}.btn-dark:hover{background:#333}
+.btn-gold{background:var(--gold);color:#fff}.btn-gold:hover{background:#9a7009}
+.btn-sm{font-size:11px;padding:6px 13px}
+.btn-xs{font-size:10px;padding:4px 10px}
+
+.status{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);padding:6px 0;min-height:20px}
+.status.ok{color:var(--green)}.status.err{color:var(--accent)}
+
+/* OUTPUT */
+.out-placeholder{border:2px dashed var(--border);border-radius:2px;padding:40px 24px;text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.06em;line-height:2}
+.jornal-out{display:none}.jornal-out.show{display:block}
+.tabs-bar{display:flex;border-bottom:2px solid var(--ink)}
+.tab-btn{font-family:'Oswald',sans-serif;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:none;border:none;border-bottom:3px solid transparent;padding:7px 14px;cursor:pointer;color:var(--muted);margin-bottom:-2px;transition:color .1s}
+.tab-btn.active{color:var(--ink);border-bottom-color:var(--accent)}
+.tab-panel{display:none;padding:12px 0}.tab-panel.active{display:block}
+.wp-preview{background:#e5ddd5;border-radius:4px;padding:12px}
+.wp-bubble{background:#fff;border-radius:2px 8px 8px 8px;padding:10px 12px;font-size:13px;line-height:1.75;white-space:pre-wrap;color:#111;box-shadow:0 1px 2px rgba(0,0,0,.13)}
+#jornal-canvas{max-width:100%;border:1px solid var(--border);display:block;border-radius:2px}
+
+/* TABELA */
+.comp-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.comp-tab{font-family:'Oswald',sans-serif;font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding:5px 12px;border:1px solid var(--border);border-radius:2px;cursor:pointer;background:#fff;color:var(--muted);transition:all .15s}
+.comp-tab.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:#fff;padding:7px 8px;text-align:center}
+th:first-child,th:nth-child(2){text-align:left}
+td{padding:6px 8px;border-bottom:1px solid var(--border);text-align:center}
+td:nth-child(2){text-align:left;font-weight:600}
+tr:hover td{background:#f9f6ef}
+tr.meu-time td{background:#fff8e1}
+tr.meu-time td:nth-child(2)::after{content:' ★';color:var(--gold);font-size:10px}
+.pos-badge{display:inline-block;width:20px;height:20px;border-radius:50%;font-family:'Oswald',sans-serif;font-size:11px;line-height:20px;text-align:center;font-weight:700}
+.pos-1{background:var(--gold);color:#fff}.pos-2{background:#aaa;color:#fff}.pos-3{background:#b87333;color:#fff}.pos-n{background:var(--paper2);color:var(--muted)}
+.form-bubble{display:inline-block;width:15px;height:15px;border-radius:50%;font-size:8px;line-height:15px;text-align:center;font-weight:700;color:#fff;margin:0 1px}
+.form-v{background:var(--green)}.form-e{background:var(--gold)}.form-d{background:var(--accent)}
+.turno-badge{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:2px;letter-spacing:.06em}
+.turno-1{background:#e8f4fd;color:#1a3a5c}.turno-2{background:#fef9e7;color:#b8860b}
+
+/* COMPETIÇÕES */
+.comp-card{background:#fff;border:1px solid var(--border);border-radius:2px;padding:12px 14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.comp-card-info{flex:1;min-width:120px}
+.comp-card-nome{font-family:'Oswald',sans-serif;font-size:15px;font-weight:600}
+.comp-card-tipo{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);letter-spacing:.06em;margin-top:2px}
+.comp-card-actions{display:flex;gap:6px}
+.badge-tipo{display:inline-block;font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 7px;border-radius:2px;letter-spacing:.06em;text-transform:uppercase}
+.badge-serie{background:#e8f5e9;color:var(--green)}.badge-copa{background:#e8f0fe;color:var(--accent2)}.badge-outro{background:#f3e5f5;color:#6a1b9a}
+
+/* HISTÓRICO */
+.hist-item{background:#fff;border:1px solid var(--border);border-radius:2px;padding:11px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hist-placar{font-family:'Oswald',sans-serif;font-size:17px;font-weight:700;white-space:nowrap}
+.hist-info{flex:1;min-width:100px}
+.hist-data{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);margin-bottom:2px}
+.hist-comp-badge{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted)}
+.hist-result{font-family:'Oswald',sans-serif;font-size:10px;letter-spacing:.06em;padding:2px 7px;border-radius:2px;color:#fff;white-space:nowrap}
+.res-v{background:var(--green)}.res-e{background:var(--gold);color:#333}.res-d{background:var(--accent)}
+.empty-msg{font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);padding:24px;text-align:center;letter-spacing:.06em;line-height:2}
+
+/* time editor */
+.time-card{background:var(--paper);border:1px solid var(--border);border-radius:2px;padding:10px 12px;margin-bottom:8px}
+.time-card .row-nome{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.time-card .row-nome input{flex:1;font-size:14px;font-weight:600}
+.time-card .row-stats{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.time-card .row-stats input{font-size:12px;padding:5px 4px;text-align:center}
+.stat-lbl{font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-align:center;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+
+/* grade de jogos */
+.jogos-grid{display:flex;flex-direction:column;gap:6px}
+.jogo-item{background:var(--paper);border:1px solid var(--border);border-radius:2px;padding:8px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.jogo-rodada{font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);min-width:60px}
+.jogo-times{font-family:'Oswald',sans-serif;font-size:14px;flex:1}
+.jogo-turno{font-family:'IBM Plex Mono',monospace;font-size:9px;padding:2px 6px;border-radius:2px}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.show{display:flex}
+.modal{background:#fff;border-radius:2px;padding:24px;max-width:480px;width:90%;max-height:90vh;overflow-y:auto}
+.modal h3{font-family:'Oswald',sans-serif;font-size:18px;margin-bottom:16px}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-logo">📰 Jornal do Bolão</div>
+    <div class="header-team">
+      <label>Meu time:</label>
+      <input type="text" id="meu-time" value="LaranXonautas" oninput="salvarConfig()" />
+      <input type="color" id="cor-time" value="#e67e22" onchange="salvarConfig()" title="Cor do time" />
+    </div>
+  </div>
+</header>
+
+<div class="nav-bar">
+  <div class="nav-inner">
+    <button class="nav-btn active" onclick="showPage('jornal',this)">📝 Jornal</button>
+    <button class="nav-btn" onclick="showPage('competicoes',this)">🏅 Competições</button>
+    <button class="nav-btn" onclick="showPage('tabela',this)">🏆 Classificação</button>
+    <button class="nav-btn" onclick="showPage('historico',this)">📋 Histórico</button>
+  </div>
+</div>
+
+<!-- ===== JORNAL ===== -->
+<div class="page active" id="page-jornal">
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-hd hd-ink">⚽ Partida</div>
+        <div class="card-body">
+          <div class="row2">
+            <div class="field"><label>Time da Casa</label><input id="time-casa" placeholder="ex: LaranXonautas" /></div>
+            <div class="field"><label>Time Visitante</label><input id="time-visit" placeholder="ex: Adversário" /></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>Placar Casa</label><input id="placar-casa" type="number" min="0" value="0" /></div>
+            <div class="field"><label>Placar Visit.</label><input id="placar-visit" type="number" min="0" value="0" /></div>
+            <div class="field"><label>Rodada</label><input id="rodada" placeholder="ex: 7ª" /></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label>Data</label><input id="data-jogo" type="date" /></div>
+            <div class="field">
+              <label>Competição</label>
+              <select id="comp-select" onchange="onCompChange()">
+                <option value="">— selecione —</option>
+              </select>
+            </div>
+          </div>
+          <div id="turno-field" style="display:none;margin-top:4px">
+            <div class="field">
+              <label>Turno</label>
+              <select id="turno-select">
+                <option value="1">1º Turno</option>
+                <option value="2">2º Turno (Returno)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd hd-red">🥅 Gols</div>
+        <div class="card-body">
+          <div style="display:grid;grid-template-columns:1fr 110px 56px 28px;gap:6px;margin-bottom:6px">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Jogador</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Time</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em">Gols</span>
+            <span></span>
+          </div>
+          <div class="gols-list" id="gols-list"></div>
+          <button class="btn-link" onclick="addGol()">+ Adicionar gol</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd hd-gold">🏅 MVP & Destaques</div>
+        <div class="card-body">
+          <div class="row2" style="margin-bottom:10px">
+            <div class="field"><label>MVP</label><input id="mvp" placeholder="Nome do jogador" /></div>
+            <div class="field"><label>Time do MVP</label><input id="mvp-time" placeholder="ex: LaranXonautas" /></div>
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label>Por que foi destaque?</label>
+            <input id="mvp-motivo" placeholder="ex: 2 gols e uma assistência" />
+          </div>
+          <div class="field"><label>Outros destaques</label><input id="outros-dest" placeholder="ex: João (goleiro)" /></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd hd-blue">📊 Estatísticas (opcional)</div>
+        <div class="card-body">
+          <div class="row3">
+            <div class="field"><label>Posse Casa %</label><input id="posse-casa" type="number" min="0" max="100" placeholder="55" /></div>
+            <div class="field"><label>Chutes Casa</label><input id="chutes-casa" type="number" min="0" placeholder="12" /></div>
+            <div class="field"><label>No Alvo Casa</label><input id="alvo-casa" type="number" min="0" placeholder="5" /></div>
+          </div>
+          <div class="row3">
+            <div class="field"><label>Posse Visit. %</label><input id="posse-visit" type="number" min="0" max="100" placeholder="45" /></div>
+            <div class="field"><label>Chutes Visit.</label><input id="chutes-visit" type="number" min="0" placeholder="8" /></div>
+            <div class="field"><label>No Alvo Visit.</label><input id="alvo-visit" type="number" min="0" placeholder="3" /></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd hd-ink">🎨 Identidade do Jornal</div>
+        <div class="card-body">
+          <div class="row2">
+            <div class="field"><label>Nome do Jornal</label><input id="nome-jornal" placeholder="ex: A Voz dos LaranXonautas" /></div>
+            <div class="field"><label>Cor do Cabeçalho</label><input id="cor-jornal" type="color" value="#e67e22" /></div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-red" id="btn-gerar" onclick="gerarJornal()" style="width:100%;font-size:15px;padding:12px">✨ Gerar Jornal com IA</button>
+      <div class="status" id="status"></div>
+    </div>
+
+    <div>
+      <div class="out-placeholder" id="placeholder">
+        Preencha os dados<br>e clique em Gerar Jornal.<br><br>
+        <span style="font-size:10px;line-height:2">O jornal será gerado<br>com introdução dos LaranXonautas.</span>
+      </div>
+      <div class="jornal-out" id="jornal-out">
+        <div class="tabs-bar">
+          <button class="tab-btn active" onclick="switchTab('whatsapp',this)">WhatsApp</button>
+          <button class="tab-btn" onclick="switchTab('imagem',this)">Imagem</button>
+        </div>
+        <div class="tab-panel active" id="tab-whatsapp">
+          <div class="wp-preview"><div class="wp-bubble" id="wp-output"></div></div>
+          <button class="btn btn-blue btn-sm" style="margin-top:10px" onclick="copiar()">📋 Copiar texto</button>
+        </div>
+        <div class="tab-panel" id="tab-imagem">
+          <canvas id="jornal-canvas"></canvas>
+          <button class="btn btn-green btn-sm" style="margin-top:10px" onclick="baixar()">⬇️ Baixar PNG</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== COMPETIÇÕES ===== -->
+<div class="page" id="page-competicoes">
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-hd hd-green">➕ Nova Competição</div>
+        <div class="card-body">
+          <div class="row2" style="margin-bottom:10px">
+            <div class="field"><label>Nome</label><input id="nc-nome" placeholder="ex: Série A, Pro Cup..." /></div>
+            <div class="field">
+              <label>Tipo</label>
+              <select id="nc-tipo" onchange="onTipoChange()">
+                <option value="serie">Série (turno/returno, 10 times)</option>
+                <option value="copa">Copa / Mata-mata</option>
+                <option value="outro">Outro</option>
+              </select>
+            </div>
+          </div>
+          <div id="nc-serie-info" style="background:var(--paper);border:1px solid var(--border);border-radius:2px;padding:10px 12px;margin-bottom:10px;font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);line-height:1.7">
+            ℹ️ Séries têm <strong>10 times</strong>, com turno e returno.<br>
+            Após cadastrar, adicione os times na aba Classificação.
+          </div>
+          <div class="field" style="margin-bottom:10px">
+            <label>Temporada / Ano</label>
+            <input id="nc-temporada" placeholder="ex: 2026" />
+          </div>
+          <div class="field" style="margin-bottom:12px">
+            <label>O meu time participa?</label>
+            <select id="nc-participa">
+              <option value="1">Sim</option>
+              <option value="0">Não</option>
+            </select>
+          </div>
+          <button class="btn btn-green" onclick="salvarCompetição()">💾 Salvar Competição</button>
+          <div class="status" id="status-comp"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hd hd-gold">🏅 Competições Cadastradas</div>
+        <div class="card-body" id="lista-competicoes">
+          <div class="empty-msg">Nenhuma competição cadastrada.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TABELA ===== -->
+<div class="page" id="page-tabela">
+  <div id="comp-tabs-tabela" class="comp-tabs"></div>
+
+  <div class="two-col">
+    <div>
+      <div class="card">
+        <div class="card-hd hd-green" id="tabela-editor-title">➕ Times da Competição</div>
+        <div class="card-body">
+          <div id="times-editor"></div>
+          <button class="btn-link" onclick="addTimeCard()">+ Adicionar time</button>
+          <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-green btn-sm" onclick="salvarTabela()">💾 Salvar</button>
+            <button class="btn btn-dark btn-sm" onclick="calcularTabela()">⚙️ Recalcular pelo histórico</button>
+          </div>
+          <div class="status" id="status-tabela"></div>
+        </div>
+      </div>
+
+      <!-- Grade de jogos (só pra séries) -->
+      <div class="card" id="card-grade" style="display:none">
+        <div class="card-hd hd-blue">📅 Grade de Jogos</div>
+        <div class="card-body">
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;font-family:'IBM Plex Mono',monospace;font-size:11px">Gerada automaticamente com base nos 10 times cadastrados. O returno é o espelho do turno.</p>
+          <button class="btn btn-blue btn-sm" onclick="gerarGrade()">⚙️ Gerar grade</button>
+          <div id="grade-output" style="margin-top:12px"></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="card-hd hd-gold">🏆 Classificação</div>
+        <div class="card-body" style="padding:0"><div class="table-wrap" id="tabela-preview"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HISTÓRICO ===== -->
+<div class="page" id="page-historico">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:10px">
+    <h2 style="font-family:'Oswald',sans-serif;font-size:20px">📋 Histórico de Partidas</h2>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <select id="hist-filtro-comp" style="font-size:13px;padding:6px 10px;width:auto" onchange="renderHistorico()">
+        <option value="">Todas as competições</option>
+      </select>
+      <button class="btn btn-dark btn-sm" onclick="limparHistorico()">🗑️ Limpar tudo</button>
+    </div>
+  </div>
+  <div id="hist-list"></div>
+</div>
+
+<!-- MODAL editar competição -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal">
+    <h3>✏️ Editar Competição</h3>
+    <input type="hidden" id="edit-id" />
+    <div class="row2" style="margin-bottom:10px">
+      <div class="field"><label>Nome</label><input id="edit-nome" /></div>
+      <div class="field"><label>Tipo</label>
+        <select id="edit-tipo">
+          <option value="serie">Série</option>
+          <option value="copa">Copa / Mata-mata</option>
+          <option value="outro">Outro</option>
+        </select>
+      </div>
+    </div>
+    <div class="field" style="margin-bottom:10px"><label>Temporada</label><input id="edit-temporada" /></div>
+    <div class="field" style="margin-bottom:10px">
+      <label>Meu time participa?</label>
+      <select id="edit-participa"><option value="1">Sim</option><option value="0">Não</option></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-dark btn-sm" onclick="fecharModal()">Cancelar</button>
+      <button class="btn btn-green btn-sm" onclick="confirmarEdicao()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+let gols=[], golId=0, lastData=null;
+let config    = JSON.parse(localStorage.getItem('jb_config')    || '{"meuTime":"LaranXonautas","cor":"#e67e22"}');
+let historico = JSON.parse(localStorage.getItem('jb_historico') || '[]');
+let competicoes = JSON.parse(localStorage.getItem('jb_comps')   || '[]');
+// tabelasTimes: { [compId]: [{nome,pts,j,v,e,d,sg}, ...] }
+let tabelasTimes = JSON.parse(localStorage.getItem('jb_tabelas')|| '{}');
+
+let tabelaCompAtiva = null; // id da comp ativa na aba tabela
+
+// init
+document.getElementById('meu-time').value  = config.meuTime || 'LaranXonautas';
+document.getElementById('cor-time').value  = config.cor     || '#e67e22';
+document.getElementById('cor-jornal').value= config.cor     || '#e67e22';
+document.getElementById('data-jogo').value = new Date().toISOString().split('T')[0];
+addGol();
+popularCompSelect();
+renderCompeticoes();
+renderHistorico();
+
+function salvarConfig(){
+  config.meuTime = document.getElementById('meu-time').value.trim() || 'Meu Time';
+  config.cor     = document.getElementById('cor-time').value;
+  document.getElementById('cor-jornal').value = config.cor;
+  localStorage.setItem('jb_config', JSON.stringify(config));
+  document.getElementById('placeholder').querySelector('span').textContent =
+    'O jornal será gerado com introdução dos '+config.meuTime+'.';
+  renderTabelaPreview();
+}
+
+// ========== NAV ==========
+function showPage(name, el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  el.classList.add('active');
+  if(name==='historico'){ popularFiltroHist(); renderHistorico(); }
+  if(name==='tabela')   { renderCompTabsTabel(); }
+  if(name==='competicoes'){ renderCompeticoes(); }
+}
+
+// ========== COMPETIÇÕES ==========
+function onTipoChange(){
+  const t = document.getElementById('nc-tipo').value;
+  document.getElementById('nc-serie-info').style.display = t==='serie'?'block':'none';
+}
+onTipoChange();
+
+function salvarCompetição(){
+  const nome = document.getElementById('nc-nome').value.trim();
+  if(!nome){ setStatusComp('Preencha o nome.', true); return; }
+  const comp = {
+    id: Date.now().toString(),
+    nome,
+    tipo: document.getElementById('nc-tipo').value,
+    temporada: document.getElementById('nc-temporada').value.trim(),
+    participa: document.getElementById('nc-participa').value === '1'
+  };
+  competicoes.push(comp);
+  salvarComps();
+  document.getElementById('nc-nome').value = '';
+  document.getElementById('nc-temporada').value = '';
+  renderCompeticoes();
+  popularCompSelect();
+  popularFiltroHist();
+  setStatusComp('✅ Competição salva!', 'ok');
+}
+
+function salvarComps(){
+  localStorage.setItem('jb_comps', JSON.stringify(competicoes));
+}
+
+function renderCompeticoes(){
+  const el = document.getElementById('lista-competicoes');
+  if(!el) return;
+  if(competicoes.length===0){ el.innerHTML='<div class="empty-msg">Nenhuma competição cadastrada.</div>'; return; }
+  el.innerHTML = competicoes.map(c=>{
+    const bclass = c.tipo==='serie'?'badge-serie':c.tipo==='copa'?'badge-copa':'badge-outro';
+    const blabel = c.tipo==='serie'?'SÉRIE':c.tipo==='copa'?'COPA':'OUTRO';
+    return `<div class="comp-card">
+      <div class="comp-card-info">
+        <div class="comp-card-nome">${c.nome}${c.temporada?' <span style="font-size:12px;color:var(--muted)">'+c.temporada+'</span>':''}</div>
+        <div class="comp-card-tipo" style="margin-top:4px;display:flex;gap:6px;align-items:center">
+          <span class="badge-tipo ${bclass}">${blabel}</span>
+          ${c.tipo==='serie'?'<span style="font-size:10px;color:var(--muted)">turno + returno</span>':''}
+          ${c.participa?'<span style="font-size:10px;color:var(--green)">★ meu time participa</span>':'<span style="font-size:10px;color:var(--muted)">sem participação</span>'}
+        </div>
+      </div>
+      <div class="comp-card-actions">
+        <button class="btn btn-dark btn-xs" onclick="editarComp('${c.id}')">✏️</button>
+        <button class="btn btn-red btn-xs" onclick="excluirComp('${c.id}')">🗑️</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function excluirComp(id){
+  if(!confirm('Excluir esta competição?')) return;
+  competicoes = competicoes.filter(c=>c.id!==id);
+  delete tabelasTimes[id];
+  salvarComps();
+  localStorage.setItem('jb_tabelas', JSON.stringify(tabelasTimes));
+  renderCompeticoes();
+  popularCompSelect();
+  popularFiltroHist();
+}
+
+function editarComp(id){
+  const c = competicoes.find(x=>x.id===id);
+  if(!c) return;
+  document.getElementById('edit-id').value      = id;
+  document.getElementById('edit-nome').value    = c.nome;
+  document.getElementById('edit-tipo').value    = c.tipo;
+  document.getElementById('edit-temporada').value = c.temporada||'';
+  document.getElementById('edit-participa').value = c.participa?'1':'0';
+  document.getElementById('modal-edit').classList.add('show');
+}
+function fecharModal(){ document.getElementById('modal-edit').classList.remove('show'); }
+function confirmarEdicao(){
+  const id   = document.getElementById('edit-id').value;
+  const idx  = competicoes.findIndex(c=>c.id===id);
+  if(idx===-1) return;
+  competicoes[idx] = {
+    ...competicoes[idx],
+    nome:       document.getElementById('edit-nome').value.trim(),
+    tipo:       document.getElementById('edit-tipo').value,
+    temporada:  document.getElementById('edit-temporada').value.trim(),
+    participa:  document.getElementById('edit-participa').value==='1'
+  };
+  salvarComps();
+  fecharModal();
+  renderCompeticoes();
+  popularCompSelect();
+  popularFiltroHist();
+}
+
+function popularCompSelect(){
+  const sel = document.getElementById('comp-select');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— selecione —</option>' +
+    competicoes.map(c=>`<option value="${c.id}"${c.id===cur?' selected':''}>${c.nome}${c.temporada?' ('+c.temporada+')':''}</option>`).join('');
+}
+
+function onCompChange(){
+  const id = document.getElementById('comp-select').value;
+  const comp = competicoes.find(c=>c.id===id);
+  document.getElementById('turno-field').style.display = (comp && comp.tipo==='serie') ? 'block' : 'none';
+}
+
+function getCompNome(id){
+  const c = competicoes.find(x=>x.id===id);
+  return c ? c.nome+(c.temporada?' '+c.temporada:'') : id||'';
+}
+function getCompTipo(id){
+  const c = competicoes.find(x=>x.id===id);
+  return c ? c.tipo : '';
+}
+
+// ========== GOLS ==========
+function getTimesOpts(sel=''){
+  const casa  = document.getElementById('time-casa').value.trim();
+  const visit = document.getElementById('time-visit').value.trim();
+  const ts    = [casa,visit].filter(Boolean);
+  if(!ts.length) return '<option value="">— time —</option>';
+  return '<option value="">— time —</option>'+ts.map(t=>`<option value="${t}"${t===sel?' selected':''}>${t}</option>`).join('');
+}
+function addGol(nome='',time='',min=''){
+  const id = golId++;
+  gols.push(id);
+  const list = document.getElementById('gols-list');
+  const div  = document.createElement('div');
+  div.className='gol-row'; div.id='gol-'+id;
+  div.innerHTML =
+    '<input placeholder="Jogador" id="gn'+id+'" value="'+nome+'" />'+
+    '<select id="gt'+id+'">'+getTimesOpts(time)+'</select>'+
+    '<input type="number" id="gm'+id+'" value="'+(min||1)+'" min="1" max="9" style="text-align:center;padding:7px 4px;font-size:14px" title="Qtd de gols" />'+
+    '<button class="btn-rm" onclick="rmGol('+id+')">×</button>';
+  list.appendChild(div);
+}
+function rmGol(id){ document.getElementById('gol-'+id)?.remove(); gols=gols.filter(g=>g!==id); }
+document.getElementById('time-casa').addEventListener('input', refreshGolSelects);
+document.getElementById('time-visit').addEventListener('input',refreshGolSelects);
+function refreshGolSelects(){
+  gols.forEach(id=>{
+    const s=document.getElementById('gt'+id); if(!s) return;
+    const cur=s.value; s.innerHTML=getTimesOpts(cur);
+  });
+}
+function getGols(){
+  return gols.map(id=>({
+    nome: document.getElementById('gn'+id)?.value||'',
+    time: document.getElementById('gt'+id)?.value||'',
+    qty:  document.getElementById('gm'+id)?.value||''
+  })).filter(g=>g.nome);
+}
+
+// ========== TAB OUTPUT ==========
+function switchTab(name,el){
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(t=>t.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('tab-'+name).classList.add('active');
+  if(name==='imagem'&&lastData) renderImg(lastData);
+}
+function copiar(){
+  navigator.clipboard.writeText(document.getElementById('wp-output').innerText)
+    .then(()=>setStatus('✅ Copiado!','ok'))
+    .catch(()=>setStatus('Selecione o texto manualmente.',true));
+}
+function setStatus(msg,type=''){
+  const el=document.getElementById('status');
+  el.textContent=msg; el.className='status'+(type==='ok'?' ok':type===true||type==='err'?' err':'');
+}
+function setStatusComp(msg,type=''){
+  const el=document.getElementById('status-comp');
+  el.textContent=msg; el.className='status'+(type==='ok'?' ok':type===true?' err':'');
+  if(type==='ok') setTimeout(()=>{el.textContent='';el.className='status';},2000);
+}
+
+// ========== GERAR JORNAL ==========
+async function gerarJornal(){
+  const casa  = document.getElementById('time-casa').value.trim();
+  const visit = document.getElementById('time-visit').value.trim();
+  if(!casa||!visit){ setStatus('Preencha os nomes dos times.',true); return; }
+  const pc       = document.getElementById('placar-casa').value;
+  const pv       = document.getElementById('placar-visit').value;
+  const rodada   = document.getElementById('rodada').value;
+  const dataJogo = document.getElementById('data-jogo').value;
+  const compId   = document.getElementById('comp-select').value;
+  const compNome = getCompNome(compId);
+  const compTipo = getCompTipo(compId);
+  const turno    = compTipo==='serie' ? document.getElementById('turno-select').value : '';
+  const mvp      = document.getElementById('mvp').value;
+  const mvpT     = document.getElementById('mvp-time').value;
+  const mvpM     = document.getElementById('mvp-motivo').value;
+  const outDest  = document.getElementById('outros-dest').value;
+  const golsList = getGols();
+  const posCasa  = document.getElementById('posse-casa').value;
+  const posVisit = document.getElementById('posse-visit').value;
+  const chtCasa  = document.getElementById('chutes-casa').value;
+  const chtVisit = document.getElementById('chutes-visit').value;
+  const alvCasa  = document.getElementById('alvo-casa').value;
+  const alvVisit = document.getElementById('alvo-visit').value;
+  const nomeJ    = document.getElementById('nome-jornal').value||(config.meuTime?'A Voz dos '+config.meuTime:'O Jornal do Bolão');
+  const cor      = document.getElementById('cor-jornal').value;
+  const meuTime  = config.meuTime||'LaranXonautas';
+
+  const golsT = golsList.length>0
+    ? golsList.map(function(g){var s=g.nome+(g.time?' ('+g.time+')':'')+(g.qty&&parseInt(g.qty)>1?' (x'+g.qty+')':'');return s;}).join(', ')
+    : 'Sem marcadores';
+  const statsT = posCasa
+    ? 'Posse: '+casa+' '+posCasa+'% x '+posVisit+'% '+visit+' | Chutes: '+chtCasa+' x '+chtVisit+' | No alvo: '+alvCasa+' x '+alvVisit
+    : '';
+
+  const ehCasa  = casa.toLowerCase()===meuTime.toLowerCase();
+  const ehVisit = visit.toLowerCase()===meuTime.toLowerCase();
+  let resText='';
+  if(ehCasa||ehVisit){
+    const mp=ehCasa?parseInt(pc):parseInt(pv), ap=ehCasa?parseInt(pv):parseInt(pc);
+    resText = mp>ap?'VITÓRIA':mp===ap?'EMPATE':'DERROTA';
+  }
+
+  const turnoText = turno==='1'?' (1º Turno)':turno==='2'?' (2º Turno — Returno)':'';
+
+  const prompt =
+    'Você é o redator do "'+nomeJ+'", jornal esportivo do time "'+meuTime+'" num bolão recreativo no WhatsApp.\n\n'+
+    'REGRA: O jornal é parcial ao "'+meuTime+'". Comece com introdução apaixonada do ponto de vista desse time.\n\n'+
+    'Dados:\n'+
+    '- '+casa+' '+pc+' x '+pv+' '+visit+'\n'+
+    (compNome?'- Competição: '+compNome+turnoText+'\n':'')+
+    (rodada?'- Rodada: '+rodada+'\n':'')+
+    (dataJogo?'- Data: '+dataJogo+'\n':'')+
+    (resText?'- Resultado p/ '+meuTime+': '+resText+'\n':'')+
+    '- Gols: '+golsT+'\n'+
+    '- MVP: '+(mvp||'não informado')+(mvpT?' ('+mvpT+')':'')+(mvpM?' — '+mvpM:'')+'\n'+
+    (outDest?'- Outros destaques: '+outDest+'\n':'')+
+    (statsT?'- Stats: '+statsT+'\n':'')+
+    '\nSeções com emojis pro WhatsApp:\n'+
+    '1. 📰 MANCHETE em MAIÚSCULAS\n'+
+    '2. 🔥 Intro parcial apaixonada ao '+meuTime+' (2-3 frases)\n'+
+    '3. ⚽ Resumo da partida (3-4 frases)\n'+
+    '4. 🥅 Gols\n'+
+    '5. 🏅 MVP\n'+
+    (statsT?'6. 📊 Estatísticas\n':'6. 💬 Frase de encerramento\n')+
+    '\nSó o texto do jornal, em português brasileiro empolgante.';
+
+  const btn=document.getElementById('btn-gerar');
+  btn.disabled=true;
+  setStatus('⏳ A IA está redigindo o jornal...');
+  document.getElementById('placeholder').style.display='none';
+  document.getElementById('jornal-out').classList.remove('show');
+
+  try{
+    const res = await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1200,messages:[{role:'user',content:prompt}]})
+    });
+    if(!res.ok){ const e=await res.json().catch(()=>({})); throw new Error(e?.error?.message||'Erro HTTP '+res.status); }
+    const d = await res.json();
+    const texto = (d.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+    if(!texto) throw new Error('Resposta vazia.');
+
+    lastData = {texto,casa,visit,pc,pv,rodada,compNome,turno,nomeJ,mvp,mvpT,golsList,cor,meuTime};
+    document.getElementById('wp-output').innerText = texto;
+    setStatus('');
+    document.getElementById('jornal-out').classList.add('show');
+
+    salvarHistorico({casa,visit,pc:parseInt(pc),pv:parseInt(pv),rodada,compId,compNome,turno,data:dataJogo,golsList,meuTime});
+  }catch(e){
+    setStatus('Erro: '+e.message, true);
+    document.getElementById('placeholder').style.display='';
+  }finally{ btn.disabled=false; }
+}
+
+// ========== HISTÓRICO ==========
+function salvarHistorico(entrada){
+  historico.unshift({...entrada, id:Date.now()});
+  localStorage.setItem('jb_historico',JSON.stringify(historico));
+}
+function limparHistorico(){
+  if(!confirm('Apagar todo o histórico?')) return;
+  historico=[];
+  localStorage.setItem('jb_historico',JSON.stringify(historico));
+  renderHistorico();
+}
+function excluirEntrada(id){
+  historico=historico.filter(h=>h.id!==id);
+  localStorage.setItem('jb_historico',JSON.stringify(historico));
+  renderHistorico();
+}
+function popularFiltroHist(){
+  const sel=document.getElementById('hist-filtro-comp');
+  const cur=sel.value;
+  sel.innerHTML='<option value="">Todas as competições</option>'+
+    competicoes.map(c=>'<option value="'+c.id+'"'+(c.id===cur?' selected':'')+'>'+c.nome+'</option>').join('');
+}
+function renderHistorico(){
+  const filtro = document.getElementById('hist-filtro-comp')?.value||'';
+  const lista  = filtro ? historico.filter(h=>h.compId===filtro) : historico;
+  const el     = document.getElementById('hist-list');
+  if(!el) return;
+  if(lista.length===0){ el.innerHTML='<div class="empty-msg">Nenhuma partida registrada ainda.</div>'; return; }
+  const meu = (config.meuTime||'').toLowerCase();
+  el.innerHTML = lista.map(h=>{
+    const ehC=meu&&h.casa.toLowerCase()===meu, ehV=meu&&h.visit.toLowerCase()===meu;
+    let res='';
+    if(ehC||ehV){
+      const mp=ehC?h.pc:h.pv, ap=ehC?h.pv:h.pc;
+      res = mp>ap?'<span class="hist-result res-v">VITÓRIA</span>':
+            mp===ap?'<span class="hist-result res-e">EMPATE</span>':
+            '<span class="hist-result res-d">DERROTA</span>';
+    }
+    const dataFmt = h.data?new Date(h.data+'T12:00:00').toLocaleDateString('pt-BR'):'';
+    const turnoLbl= h.turno==='1'?' · 1º Turno':h.turno==='2'?' · Returno':'';
+    const gols    = h.golsList&&h.golsList.length>0?'⚽ '+h.golsList.map(g=>g.nome+(g.time?' ('+g.time+')':'')).join(', '):'';
+    return '<div class="hist-item">'+
+      '<div class="hist-placar">'+h.casa+' '+h.pc+' × '+h.pv+' '+h.visit+'</div>'+
+      '<div class="hist-info">'+
+        '<div class="hist-data">'+[dataFmt,h.rodada].filter(Boolean).join(' · ')+'</div>'+
+        '<div class="hist-comp-badge">'+(h.compNome||'')+turnoLbl+'</div>'+
+        (gols?'<div style="font-size:12px;color:var(--muted);margin-top:2px">'+gols+'</div>':'')+
+      '</div>'+res+
+      '<button class="btn btn-dark btn-xs" onclick="excluirEntrada('+h.id+')">🗑️</button>'+
+    '</div>';
+  }).join('');
+}
+
+// ========== TABELA ==========
+function renderCompTabsTabel(){
+  const el = document.getElementById('comp-tabs-tabela');
+  if(!el) return;
+  if(competicoes.length===0){
+    el.innerHTML='<div class="empty-msg" style="padding:10px 0">Cadastre competições na aba Competições.</div>';
+    document.getElementById('times-editor').innerHTML='';
+    document.getElementById('tabela-preview').innerHTML='';
+    return;
+  }
+  el.innerHTML = competicoes.map(c=>{
+    const active = c.id===tabelaCompAtiva;
+    return '<button class="comp-tab'+(active?' active':'')+'" onclick="setCompAtiva(\''+c.id+'\')">'+c.nome+'</button>';
+  }).join('');
+  if(!tabelaCompAtiva || !competicoes.find(c=>c.id===tabelaCompAtiva)){
+    tabelaCompAtiva = competicoes[0].id;
+    document.querySelector('.comp-tab').classList.add('active');
+  }
+  renderTabelaEditor();
+  renderTabelaPreview();
+  const comp = competicoes.find(c=>c.id===tabelaCompAtiva);
+  document.getElementById('card-grade').style.display = (comp&&comp.tipo==='serie')?'block':'none';
+  document.getElementById('tabela-editor-title').textContent = '➕ Times — '+(comp?comp.nome:'');
+}
+
+function setCompAtiva(id){
+  tabelaCompAtiva = id;
+  renderCompTabsTabel();
+}
+
+function addTimeCard(nome='',pts=0,j=0,v=0,e=0,d=0,sg=0){
+  const id='tc'+Date.now()+Math.random().toString(36).slice(2,5);
+  const wrap=document.getElementById('times-editor');
+  const div=document.createElement('div');
+  div.className='time-card'; div.id=id;
+  div.innerHTML=
+    '<div class="row-nome">'+
+      '<input placeholder="Nome do time" id="'+id+'n" value="'+nome+'" />'+
+      '<button class="btn-rm" onclick="document.getElementById(\''+id+'\').remove()">×</button>'+
+    '</div>'+
+    '<div class="row-stats">'+
+      '<div><div class="stat-lbl">Pts</div><input type="number" id="'+id+'pts" value="'+pts+'" min="0" /></div>'+
+      '<div><div class="stat-lbl">J</div><input type="number" id="'+id+'j" value="'+j+'" min="0" /></div>'+
+      '<div><div class="stat-lbl">V</div><input type="number" id="'+id+'v" value="'+v+'" min="0" /></div>'+
+      '<div><div class="stat-lbl">E</div><input type="number" id="'+id+'e" value="'+e+'" min="0" /></div>'+
+      '<div><div class="stat-lbl">D</div><input type="number" id="'+id+'d" value="'+d+'" min="0" /></div>'+
+      '<div><div class="stat-lbl">SG</div><input type="number" id="'+id+'sg" value="'+sg+'" /></div>'+
+    '</div>';
+  wrap.appendChild(div);
+}
+
+function getTabelaDoEditor(){
+  return [...document.querySelectorAll('.time-card')].map(row=>{
+    const id=row.id;
+    return{
+      nome: document.getElementById(id+'n')?.value.trim()||'',
+      pts:  parseInt(document.getElementById(id+'pts')?.value)||0,
+      j:    parseInt(document.getElementById(id+'j')?.value)||0,
+      v:    parseInt(document.getElementById(id+'v')?.value)||0,
+      e:    parseInt(document.getElementById(id+'e')?.value)||0,
+      d:    parseInt(document.getElementById(id+'d')?.value)||0,
+      sg:   parseInt(document.getElementById(id+'sg')?.value)||0,
+    };
+  }).filter(t=>t.nome);
+}
+
+function salvarTabela(){
+  if(!tabelaCompAtiva) return;
+  tabelasTimes[tabelaCompAtiva] = getTabelaDoEditor();
+  localStorage.setItem('jb_tabelas',JSON.stringify(tabelasTimes));
+  renderTabelaPreview();
+  const el=document.getElementById('status-tabela');
+  el.textContent='✅ Tabela salva!'; el.className='status ok';
+  setTimeout(()=>{el.textContent='';el.className='status';},2000);
+}
+
+function calcularTabela(){
+  if(!tabelaCompAtiva) return;
+  const mapa={};
+  historico.filter(h=>h.compId===tabelaCompAtiva).forEach(h=>{
+    [h.casa,h.visit].forEach(t=>{ if(!mapa[t]) mapa[t]={nome:t,pts:0,j:0,v:0,e:0,d:0,sg:0}; });
+    const tc=mapa[h.casa], tv=mapa[h.visit];
+    tc.j++; tv.j++;
+    tc.sg+=(h.pc-h.pv); tv.sg+=(h.pv-h.pc);
+    if(h.pc>h.pv){ tc.v++;tc.pts+=3;tv.d++; }
+    else if(h.pc===h.pv){ tc.e++;tc.pts++;tv.e++;tv.pts++; }
+    else{ tv.v++;tv.pts+=3;tc.d++; }
+  });
+  tabelasTimes[tabelaCompAtiva] = Object.values(mapa);
+  localStorage.setItem('jb_tabelas',JSON.stringify(tabelasTimes));
+  renderTabelaEditor();
+  renderTabelaPreview();
+  const el=document.getElementById('status-tabela');
+  el.textContent='✅ Recalculado pelo histórico!'; el.className='status ok';
+  setTimeout(()=>{el.textContent='';el.className='status';},2500);
+}
+
+function renderTabelaEditor(){
+  document.getElementById('times-editor').innerHTML='';
+  const times = (tabelaCompAtiva&&tabelasTimes[tabelaCompAtiva])||[];
+  times.forEach(t=>addTimeCard(t.nome,t.pts,t.j,t.v,t.e,t.d,t.sg));
+}
+
+function renderTabelaPreview(){
+  const el = document.getElementById('tabela-preview');
+  if(!el) return;
+  const times = (tabelaCompAtiva&&tabelasTimes[tabelaCompAtiva])||[];
+  if(times.length===0){ el.innerHTML='<div class="empty-msg">Nenhum time cadastrado.</div>'; return; }
+  const sorted = [...times].sort((a,b)=>b.pts-a.pts||b.v-a.v||b.sg-a.sg);
+  const meu    = (config.meuTime||'').toLowerCase();
+
+  // forma por competição
+  const formas={};
+  historico.filter(h=>h.compId===tabelaCompAtiva).forEach(h=>{
+    if(!formas[h.casa])  formas[h.casa]=[];
+    if(!formas[h.visit]) formas[h.visit]=[];
+    formas[h.casa].push( h.pc>h.pv?'V':h.pc===h.pv?'E':'D');
+    formas[h.visit].push(h.pv>h.pc?'V':h.pv===h.pc?'E':'D');
+  });
+
+  el.innerHTML='<table><thead><tr>'+
+    '<th>#</th><th>Time</th><th>Pts</th><th>J</th><th>V</th><th>E</th><th>D</th><th>SG</th><th>Forma</th>'+
+    '</tr></thead><tbody>'+
+    sorted.map((t,i)=>{
+      const p=i+1;
+      const badge=p===1?'pos-1':p===2?'pos-2':p===3?'pos-3':'pos-n';
+      const isMeu=t.nome.toLowerCase()===meu;
+      const forma=(formas[t.nome]||[]).slice(-5).map(r=>'<span class="form-bubble form-'+r.toLowerCase()+'">'+r+'</span>').join('');
+      return '<tr class="'+(isMeu?'meu-time':'')+'">'+
+        '<td><span class="pos-badge '+badge+'">'+p+'</span></td>'+
+        '<td>'+t.nome+'</td>'+
+        '<td><strong>'+t.pts+'</strong></td>'+
+        '<td>'+t.j+'</td><td>'+t.v+'</td><td>'+t.e+'</td><td>'+t.d+'</td>'+
+        '<td>'+(t.sg>0?'+'+t.sg:t.sg)+'</td>'+
+        '<td>'+(forma||'—')+'</td></tr>';
+    }).join('')+
+    '</tbody></table>';
+}
+
+// ========== GRADE DE JOGOS ==========
+function gerarGrade(){
+  if(!tabelaCompAtiva) return;
+  const times = (tabelasTimes[tabelaCompAtiva]||[]).map(t=>t.nome).filter(Boolean);
+  if(times.length<2){ document.getElementById('grade-output').innerHTML='<div class="empty-msg">Cadastre pelo menos 2 times.</div>'; return; }
+  // round robin
+  const ts=[...times];
+  if(ts.length%2!==0) ts.push('— BYE —');
+  const n=ts.length, rodadas=[];
+  for(let r=0;r<n-1;r++){
+    const rod=[];
+    for(let i=0;i<n/2;i++){
+      const c=ts[i], v=ts[n-1-i];
+      if(c!=='— BYE —'&&v!=='— BYE —') rod.push({c,v});
+    }
+    rodadas.push(rod);
+    ts.splice(1,0,ts.pop());
+  }
+  let html='<div style="margin-bottom:8px"><span class="turno-badge turno-1">1º TURNO</span></div>'+
+    '<div class="jogos-grid">';
+  rodadas.forEach((rod,ri)=>{
+    html+='<div style="font-family:\'IBM Plex Mono\',monospace;font-size:10px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.08em">Rodada '+(ri+1)+'</div>';
+    rod.forEach(j=>{
+      html+='<div class="jogo-item"><span class="jogo-rodada"></span><span class="jogo-times">'+j.c+' × '+j.v+'</span><span class="jogo-turno turno-1">TURNO 1</span></div>';
+    });
+  });
+  html+='</div><div style="margin:14px 0 8px"><span class="turno-badge turno-2">2º TURNO (RETURNO)</span></div><div class="jogos-grid">';
+  rodadas.forEach((rod,ri)=>{
+    html+='<div style="font-family:\'IBM Plex Mono\',monospace;font-size:10px;color:var(--muted);margin:8px 0 4px;text-transform:uppercase;letter-spacing:.08em">Rodada '+(rodadas.length+ri+1)+'</div>';
+    rod.forEach(j=>{
+      html+='<div class="jogo-item"><span class="jogo-rodada"></span><span class="jogo-times">'+j.v+' × '+j.c+'</span><span class="jogo-turno turno-2">RETURNO</span></div>';
+    });
+  });
+  html+='</div>';
+  document.getElementById('grade-output').innerHTML=html;
+}
+
+// ========== CANVAS ==========
+function hexRgb(hex){ return{r:parseInt(hex.slice(1,3),16),g:parseInt(hex.slice(3,5),16),b:parseInt(hex.slice(5,7),16)}; }
+function cleanText(txt){
+  // remove markdown: **bold**, *italic*, ## headers, --- dividers
+  return (txt||'')
+    .replace(/\*\*([^*]+)\*\*/g,'$1')
+    .replace(/\*([^*]+)\*/g,'$1')
+    .replace(/^#{1,3}\s*/gm,'')
+    .replace(/^---+$/gm,'')
+    .replace(/^\s*[-–—]\s*$/gm,'')
+    .trim();
+}
+function renderImg(d){
+  const cv=document.getElementById('jornal-canvas');
+  const W=600, H=900; cv.width=W; cv.height=H;
+  const c=cv.getContext('2d');
+  const{r,g,b}=hexRgb(d.cor);
+
+  // --- background ---
+  c.fillStyle='#f5f2eb'; c.fillRect(0,0,W,H);
+
+  // --- header bar ---
+  c.fillStyle='rgb('+r+','+g+','+b+')'; c.fillRect(0,0,W,80);
+  // jornal name
+  c.fillStyle='#fff';
+  c.font='700 20px "Oswald",sans-serif';
+  c.textAlign='center';
+  c.fillText((d.nomeJ||'Jornal do Bolão').toUpperCase(), W/2, 34);
+  // subtitle line
+  c.font='400 12px monospace';
+  c.fillStyle='rgba(255,255,255,0.75)';
+  const sub=[d.rodada, d.compNome].filter(Boolean).join('  ·  ') || 'Jornal do Bolão';
+  c.fillText(sub, W/2, 58);
+  // accent strip
+  c.fillStyle='rgba(0,0,0,0.25)'; c.fillRect(0,72,W,8);
+
+  // --- scoreboard ---
+  const sbY=96, sbH=80;
+  c.fillStyle='#1a1a18'; c.fillRect(40,sbY,W-80,sbH);
+  // team names + score
+  c.fillStyle='#fff';
+  c.font='700 22px "Oswald",sans-serif';
+  c.textAlign='center';
+  c.fillText(d.casa.toUpperCase()+'   '+d.pc+'  —  '+d.pv+'   '+d.visit.toUpperCase(), W/2, sbY+38);
+  c.font='400 11px monospace';
+  c.fillStyle='rgba(255,255,255,0.55)';
+  c.fillText('RESULTADO FINAL', W/2, sbY+62);
+
+  // --- divider ---
+  c.strokeStyle='#c8c4b8'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(40,196); c.lineTo(W-40,196); c.stroke();
+
+  let y=222;
+  c.textAlign='left';
+
+  // --- gols ---
+  if(d.golsList && d.golsList.length>0){
+    // section label
+    var golsStartY=y;
+    c.fillStyle='#1a1a18';
+    c.font='700 12px "Oswald",sans-serif';
+    c.textAlign='left';
+    c.fillText('GOLS', 52, y);
+    y+=22;
+    d.golsList.forEach(function(g){
+      c.fillStyle='#333';
+      c.font='400 14px serif';
+      var label='⚽  '+g.nome;
+      if(g.time) label+='  ·  '+g.time;
+      if(g.qty && parseInt(g.qty)>1) label+='  (×'+g.qty+')';
+      c.fillText(label, 52, y);
+      y+=22;
+    });
+    // draw accent bar after knowing full height
+    c.fillStyle='rgb('+r+','+g+','+b+')';
+    c.fillRect(40,golsStartY-14,4,y-golsStartY+4);
+    y+=12;
+  }
+
+  // --- mvp ---
+  if(d.mvp){
+    c.fillStyle='rgb('+r+','+g+','+b+')';
+    c.fillRect(40,y-14,4,22);
+    c.fillStyle='#1a1a18';
+    c.font='700 12px "Oswald",sans-serif';
+    c.fillText('MVP', 52, y);
+    c.font='500 14px serif';
+    c.fillStyle='#222';
+    var mvpLine=d.mvp+(d.mvpT?'  ·  '+d.mvpT:'');
+    c.fillText(mvpLine, 52+40, y);
+    y+=28;
+  }
+
+  // --- divider ---
+  c.strokeStyle='#dedad2'; c.lineWidth=1;
+  c.beginPath(); c.moveTo(40,y); c.lineTo(W-40,y); c.stroke();
+  y+=18;
+
+  // --- jornal text ---
+  c.fillStyle='#2a2a28';
+  c.font='400 13px serif';
+  c.textAlign='left';
+  var textLines=wrapImg(c, cleanText(d.texto), W-80, 13);
+  for(var li=0;li<textLines.length;li++){
+    if(y>H-56) break;
+    var ln=textLines[li];
+    // bold section headers (lines in ALL CAPS or starting with emoji)
+    var isHeader=/^[🔥⚽🥅🏅📊💬📰]/.test(ln) || (ln===ln.toUpperCase() && ln.trim().length>3 && /[A-Z]/.test(ln));
+    if(isHeader){
+      c.font='700 13px sans-serif';
+      c.fillStyle='#1a1a18';
+    } else {
+      c.font='400 13px serif';
+      c.fillStyle='#333';
+    }
+    c.fillText(ln, 40, y);
+    y+=ln.trim()===''?8:20;
+  }
+
+  // --- footer ---
+  c.fillStyle='rgb('+r+','+g+','+b+')'; c.fillRect(0,H-40,W,40);
+  c.fillStyle='rgba(0,0,0,0.2)'; c.fillRect(0,H-40,W,4);
+  c.fillStyle='#fff';
+  c.font='400 11px monospace';
+  c.textAlign='center';
+  c.fillText((d.nomeJ||'Jornal do Bolão')+' — gerado automaticamente', W/2, H-14);
+}
+function wrapImg(c,txt,maxW,sz){ return wrap(c,txt,maxW,sz); }
+function wrap(c,txt,maxW,sz){
+  c.font='400 '+sz+'px serif';
+  const res=[];
+  for(const p of (txt||'').split('\n').slice(0,20)){
+    if(!p.trim()){res.push('');continue;}
+    let line='';
+    for(const w of p.split(' ')){
+      const t=line?line+' '+w:w;
+      if(c.measureText(t).width>maxW){res.push(line);line=w;}else line=t;
+    }
+    if(line) res.push(line);
+  }
+  return res;
+}
+function baixar(){
+  if(lastData) renderImg(lastData);
+  const a=document.createElement('a'); a.download='jornal-bolao.png';
+  a.href=document.getElementById('jornal-canvas').toDataURL(); a.click();
+}
+</script>
+</body>
+</html>
